@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "আহাম্মদ শরীফ সাকিব | Speech & Language Therapist",
   "short_name": "SakibSLT",
   "description": "Evidence-based Speech, Language & Swallowing Therapy in Dhaka & Mymensingh, Bangladesh",
@@ -12,11 +13,36 @@
   "categories": ["medical", "health", "education"],
   "icons": [
     {
-      "src": "sakib_portrait.jpg",
-      "sizes": "764x935",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Book Appointment",
+      "short_name": "Booking",
+      "url": "/contact.html",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Clinical Services",
+      "short_name": "Services",
+      "url": "/services.html",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }
-

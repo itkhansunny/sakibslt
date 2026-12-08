@@ -1246,11 +1246,281 @@ button:active, .filter-btn:active, .faq-filter-btn:active, .therapy-choice-card:
 
 /* Print Optimization */
 @media print {
-  header, footer, #appointmentForm, .whatsapp-floating-btn, .back-to-top-btn {
+  header, footer, #appointmentForm, .whatsapp-floating-btn, .back-to-top-btn, #cookieBanner, #cookiePrefsModal, #toastContainer, #mobileAppTabBar {
     display: none !important;
   }
   body {
     background: #FFFFFF !important;
     color: #000000 !important;
+  }
+}
+
+/* ==========================================================================
+   7. LOADING SKELETONS & EMPTY STATES
+   ========================================================================== */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-line,
+.skeleton-circle,
+.skeleton-pill {
+  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.45s ease-in-out infinite;
+}
+
+.skeleton-line {
+  border-radius: 0.5rem;
+}
+
+.skeleton-pill {
+  border-radius: 9999px;
+}
+
+.skeleton-circle {
+  border-radius: 0.75rem;
+}
+
+.img-skeleton-wrap {
+  position: relative;
+  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.45s ease-in-out infinite;
+}
+
+.img-skeleton-wrap.img-loaded {
+  background: transparent;
+  animation: none;
+}
+
+.empty-state-box {
+  grid-column: 1 / -1;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px dashed #CBD5E1;
+  border-radius: 1.5rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================================================
+   8. TOAST NOTIFICATIONS
+   ========================================================================== */
+.toast-container {
+  position: fixed;
+  top: 5.5rem;
+  right: 1rem;
+  z-index: 9990;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-width: min(380px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .toast-container {
+    top: auto;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    left: 1rem;
+    right: 1rem;
+    max-width: none;
+  }
+}
+
+.toast-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid #CBD5E1;
+  box-shadow: 0 18px 36px -8px rgba(7, 21, 36, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.8);
+  transform: translateY(-8px) scale(0.98);
+  opacity: 0;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.toast-item.toast-visible {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.toast-item.toast-hiding {
+  transform: translateY(-6px) scale(0.97);
+  opacity: 0;
+}
+
+.toast-item.toast-success { border-left: 4px solid #059669; }
+.toast-item.toast-info { border-left: 4px solid #0D9488; }
+.toast-item.toast-warning { border-left: 4px solid #D97706; }
+.toast-item.toast-error { border-left: 4px solid #E11D48; }
+
+/* ==========================================================================
+   9. COOKIE CONSENT BANNER & PREFERENCES MODAL
+   ========================================================================== */
+.cookie-banner {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  z-index: 60;
+  width: min(440px, calc(100vw - 2.5rem));
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(13, 148, 136, 0.25);
+  border-radius: 1.5rem;
+  box-shadow: 0 24px 50px -12px rgba(7, 21, 36, 0.25), 0 0 0 1px rgba(226, 232, 240, 0.8);
+  padding: 1.25rem;
+}
+
+@media (max-width: 1023px) {
+  .cookie-banner {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+  }
+}
+
+.consent-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 2.85rem;
+  height: 1.6rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.consent-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.consent-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #CBD5E1;
+  transition: background-color 0.2s ease;
+}
+
+.consent-slider::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 1.22rem;
+  height: 1.22rem;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.consent-toggle input:checked + .consent-slider {
+  background: #0D9488;
+}
+
+.consent-toggle input:checked + .consent-slider::before {
+  transform: translateX(1.22rem);
+}
+
+.consent-toggle input:focus-visible + .consent-slider {
+  outline: 2px solid #0D9488;
+  outline-offset: 2px;
+}
+
+.consent-toggle input:disabled + .consent-slider {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   10. BREADCRUMB NAVIGATION
+   ========================================================================== */
+.breadcrumb-bar {
+  background: rgba(248, 250, 252, 0.92);
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.breadcrumb-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.breadcrumb-list a {
+  color: #475569;
+  transition: color 0.18s ease;
+}
+
+.breadcrumb-list a:hover {
+  color: #0D9488;
+}
+
+/* ==========================================================================
+   11. REDUCED-MOTION ACCESSIBILITY SUPPORT (WCAG 2.1 / 2.2)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .stat-icon-float,
+  .stat-icon-float-delay-1,
+  .stat-icon-float-delay-2,
+  .stat-icon-float-delay-3,
+  .stat-ambient-glow,
+  .floating-badge-award,
+  .floating-badge-exp,
+  .pulse-dot::after,
+  .animate-pulse,
+  .animate-ping,
+  .skeleton-line,
+  .skeleton-circle,
+  .skeleton-pill,
+  .img-skeleton-wrap {
+    animation: none !important;
+  }
+
+  .card-hover-lift:hover,
+  .stat-glow-card:hover,
+  .timeline-card:hover,
+  .timeline-item.neon-current .timeline-card,
+  .whatsapp-floating-btn:hover,
+  .nav-link:hover,
+  .nav-link.active,
+  .group:hover .group-hover\:scale-105,
+  .group:hover .group-hover\:scale-\[1\.03\] {
+    transform: none !important;
   }
 }

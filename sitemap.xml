@@ -4,27 +4,84 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://sakibslt.com/</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="bn" href="https://sakibslt.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://sakibslt.com/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sakibslt.com/"/>
     <image:image>
-      <image:loc>https://sakibslt.com/sakib_portrait.jpg</image:loc>
+      <image:loc>https://sakibslt.com/images/og-home.jpg</image:loc>
       <image:title>Ahammad Sharif Sakib - Senior Clinical Speech and Language Therapist</image:title>
-      <image:caption>Academic portfolio and evidence-based clinical speech therapy practice of Ahammad Sharif Sakib</image:caption>
+      <image:caption>Clinical speech therapy portfolio, tele-therapy booking, and home visits in Dhaka</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://sakibslt.com/practice_session_child.jpg</image:loc>
+      <image:loc>https://sakibslt.com/images/sakib_portrait.webp</image:loc>
+      <image:title>Ahammad Sharif Sakib Portrait</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://sakibslt.com/images/practice_session_child.webp</image:loc>
       <image:title>Child Speech Therapy Intervention Session</image:title>
-      <image:caption>1-on-1 pediatric speech, language, and communication therapy intervention</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://sakibslt.com/practice_consultation_desk.jpg</image:loc>
+      <image:loc>https://sakibslt.com/images/practice_consultation_desk.webp</image:loc>
       <image:title>Clinical Assessment and Care Plan Desk</image:title>
-      <image:caption>Evidence-based diagnostic assessment, case history, and personalized care plan documentation</image:caption>
     </image:image>
   </url>
+  <url>
+    <loc>https://sakibslt.com/services.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://sakibslt.com/images/og-services.jpg</image:loc>
+      <image:title>Clinical Speech Therapy Services</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://sakibslt.com/about.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://sakibslt.com/images/og-about.jpg</image:loc>
+      <image:title>Ahammad Sharif Sakib Credentials and Research</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://sakibslt.com/products.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://sakibslt.com/images/og-products.jpg</image:loc>
+      <image:title>Speech Therapy Tools and Developmental Toys</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://sakibslt.com/faq.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://sakibslt.com/images/og-faq.jpg</image:loc>
+      <image:title>Speech Therapy Frequently Asked Questions</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://sakibslt.com/contact.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://sakibslt.com/images/og-contact.jpg</image:loc>
+      <image:title>Appointment Booking and Consultation Fees</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://sakibslt.com/privacy.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
 </urlset>
-

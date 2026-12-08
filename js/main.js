@@ -1,8 +1,37 @@
 /**
  * sakibslt.com - Main Application JavaScript
- * Senior UI/UX Architecture: Accessibility, Scrollspy, Bilingual Engine & WhatsApp Dispatcher
+ * Senior UI/UX Architecture: Accessibility, Scrollspy, Bilingual Engine,
+ * Loading Skeletons & Empty States, Toast Notifications, Reduced-Motion,
+ * Cookie Consent & Preferences, Conversion Event Tracking & Email/WhatsApp Dispatch
  * Clinical Practice of Ahammad Sharif Sakib
  */
+
+const SITE_CONFIG = {
+  whatsappNumber: '8801768706080',
+  clinicPhone: '+8801768706080',
+  emailRecipient: 'contact@sakibslt.com',
+  // Optional FormSubmit.co or Web3Forms AJAX endpoint for serverless email delivery:
+  // Example: 'https://formsubmit.co/ajax/contact@sakibslt.com'
+  emailEndpoint: '',
+  consentStorageKey: 'sakibslt_cookie_consent_v1',
+  consentCookieName: 'sakibslt_consent',
+  langStorageKey: 'sakibslt_lang_pref'
+};
+
+/**
+ * Reduced-motion accessibility check
+ */
+const reducedMotionQuery = typeof window !== 'undefined' && window.matchMedia
+  ? window.matchMedia('(prefers-reduced-motion: reduce)')
+  : null;
+
+function prefersReducedMotion() {
+  return Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+}
+
+function getScrollBehavior() {
+  return prefersReducedMotion() ? 'auto' : 'smooth';
+}
 
 // ==========================================
 // 1. DATA SOURCES: 10 CLINICAL CONDITIONS
@@ -735,9 +764,486 @@ const dictionary = {
     tabServices: "Services",
     tabBooking: "Booking",
     tabFaq: "FAQ",
-    tabChat: "Chat"
+    tabChat: "Chat",
+
+    searchCondPlaceholder: "সমস্যা খুঁজুন (যেমন: অটিজম, তোতলামি, স্ট্রোক)...",
+    searchFaqPlaceholder: "প্রশ্ন খুঁজুন (যেমন: ফি, হোম ভিজিট, PROMPT)...",
+    searchProdPlaceholder: "থেরাপি সামগ্রী খুঁজুন (যেমন: Flash Cards, AAC)...",
+    emptyTitle: "কোনো মিল খুঁজে পাওয়া যায়নি",
+    emptyDesc: "আপনার খোঁজা শব্দ বা ফিল্টারের সাথে মিল রয়েছে এমন কোনো তথ্য পাওয়া যায়নি।",
+    emptyReset: "সবগুলো দেখুন",
+    emailNotifyBtn: "ইমেইল নোটিফিকেশন পাঠান",
+    toastLangChanged: "ভাষা বাংলায় পরিবর্তন করা হয়েছে",
+    toastCondSelected: "সমস্যাটি অ্যাপয়েন্টমেন্ট ফর্মে যুক্ত হয়েছে",
+    toastValidationErr: "অনুগ্রহ করে রোগীর নাম এবং সঠিক মোবাইল নম্বর দিন",
+    toastWhatsappReady: "হোয়াটসঅ্যাপে আপনার অ্যাপয়েন্টমেন্ট বার্তা তৈরি হয়েছে",
+    toastEmailSuccess: "আপনার ইমেইল নোটিফিকেশন সফলভাবে প্রস্তুত ও পাঠানো হয়েছে",
+    toastConsentSaved: "আপনার কুকি ও প্রাইভেসি পছন্দ সংরক্ষিত হয়েছে",
+    toastCopied: "ক্লিপবোর্ডে কপি করা হয়েছে"
   }
 };
+
+// Mirror English UI labels cleanly for new interactive controls
+Object.assign(dictionary.bn, {
+  searchCondPlaceholder: "সমস্যা খুঁজুন (যেমন: অটিজম, তোতলামি, স্ট্রোক)...",
+  searchFaqPlaceholder: "প্রশ্ন খুঁজুন (যেমন: ফি, হোম ভিজিট, PROMPT)...",
+  searchProdPlaceholder: "থেরাপি সামগ্রী খুঁজুন (যেমন: Flash Cards, AAC)...",
+  emptyTitle: "কোনো মিল খুঁজে পাওয়া যায়নি",
+  emptyDesc: "আপনার খোঁজা শব্দ বা ফিল্টারের সাথে মিল রয়েছে এমন কোনো তথ্য পাওয়া যায়নি।",
+  emptyReset: "সবগুলো দেখুন",
+  emailNotifyBtn: "ইমেইল নোটিফিকেশন পাঠান",
+  toastLangChanged: "ভাষা বাংলায় পরিবর্তন করা হয়েছে",
+  toastCondSelected: "সমস্যাটি অ্যাপয়েন্টমেন্ট ফর্মে যুক্ত হয়েছে",
+  toastValidationErr: "অনুগ্রহ করে রোগীর নাম এবং সঠিক মোবাইল নম্বর দিন",
+  toastWhatsappReady: "হোয়াটসঅ্যাপে আপনার অ্যাপয়েন্টমেন্ট বার্তা তৈরি হয়েছে",
+  toastEmailSuccess: "আপনার ইমেইল নোটিফিকেশন সফলভাবে প্রস্তুত ও পাঠানো হয়েছে",
+  toastConsentSaved: "আপনার কুকি ও প্রাইভেসি পছন্দ সংরক্ষিত হয়েছে",
+  toastCopied: "ক্লিপবোর্ডে কপি করা হয়েছে"
+});
+
+Object.assign(dictionary.en, {
+  searchCondPlaceholder: "Search conditions (e.g., Autism, Stroke, Stuttering)...",
+  searchFaqPlaceholder: "Search FAQs (e.g., fee, home visit, PROMPT)...",
+  searchProdPlaceholder: "Search therapy tools (e.g., Flash Cards, AAC)...",
+  emptyTitle: "No matching results found",
+  emptyDesc: "Try clearing your search query or switching back to all categories.",
+  emptyReset: "Show All Items",
+  emailNotifyBtn: "Send Email Notification",
+  toastLangChanged: "Language switched to English",
+  toastCondSelected: "Condition pre-selected in the booking form",
+  toastValidationErr: "Please enter the patient's name and a valid phone number",
+  toastWhatsappReady: "WhatsApp appointment message prepared",
+  toastEmailSuccess: "Your email notification has been prepared and sent",
+  toastConsentSaved: "Cookie & privacy preferences saved",
+  toastCopied: "Copied to clipboard"
+});
+
+let currentConditionQuery = '';
+let currentProductQuery = '';
+let currentFaqQuery = '';
+
+// ==========================================
+// 4B. TOAST NOTIFICATIONS
+// ==========================================
+function ensureToastContainer() {
+  let container = document.getElementById('toastContainer');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'toastContainer';
+    container.className = 'toast-container';
+    container.setAttribute('aria-live', 'polite');
+    container.setAttribute('aria-atomic', 'false');
+    document.body.appendChild(container);
+  }
+  return container;
+}
+
+function showToast(message, type = 'info', duration = 4200) {
+  if (!message) return;
+  const container = ensureToastContainer();
+  const icons = {
+    success: { icon: 'fa-circle-check', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+    info: { icon: 'fa-circle-info', bg: 'bg-teal-50 text-clinical-teal border-teal-200' },
+    warning: { icon: 'fa-triangle-exclamation', bg: 'bg-amber-50 text-amber-700 border-amber-200' },
+    error: { icon: 'fa-circle-exclamation', bg: 'bg-rose-50 text-rose-700 border-rose-200' }
+  };
+  const cfg = icons[type] || icons.info;
+
+  const toast = document.createElement('div');
+  toast.className = `toast-item toast-${type}`;
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+  const iconWrap = document.createElement('div');
+  iconWrap.className = `w-8 h-8 rounded-lg ${cfg.bg} border flex items-center justify-center shrink-0 text-sm`;
+  iconWrap.innerHTML = `<i class="fa-solid ${cfg.icon}"></i>`;
+
+  const body = document.createElement('div');
+  body.className = 'flex-1 min-w-0 text-xs sm:text-[13px] font-bold text-slate-800 leading-snug pt-0.5';
+  body.textContent = message;
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'text-slate-400 hover:text-slate-700 p-1 rounded-lg transition-colors cursor-pointer shrink-0';
+  closeBtn.setAttribute('aria-label', currentLang === 'bn' ? 'বন্ধ করুন' : 'Dismiss notification');
+  closeBtn.innerHTML = '<i class="fa-solid fa-xmark text-xs"></i>';
+  closeBtn.addEventListener('click', () => dismissToast(toast));
+
+  toast.appendChild(iconWrap);
+  toast.appendChild(body);
+  toast.appendChild(closeBtn);
+  container.appendChild(toast);
+
+  // Cap simultaneous toasts to 3
+  while (container.children.length > 3) {
+    container.removeChild(container.firstElementChild);
+  }
+
+  requestAnimationFrame(() => toast.classList.add('toast-visible'));
+
+  if (duration > 0) {
+    toast._timer = setTimeout(() => dismissToast(toast), duration);
+  }
+  return toast;
+}
+
+function dismissToast(toast) {
+  if (!toast || !toast.parentNode) return;
+  clearTimeout(toast._timer);
+  toast.classList.remove('toast-visible');
+  toast.classList.add('toast-hiding');
+  setTimeout(() => {
+    if (toast.parentNode) toast.parentNode.removeChild(toast);
+  }, prefersReducedMotion() ? 10 : 220);
+}
+
+function copyToClipboard(text, label) {
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(`${label ? label + ': ' : ''}${dictionary[currentLang].toastCopied}`, 'success', 2800);
+      trackEvent('copy_contact_info', { label: label || text });
+    }).catch(() => {});
+  }
+}
+
+// ==========================================
+// 4C. COOKIE CONSENT & PREFERENCES PANEL
+// ==========================================
+const defaultConsentState = {
+  version: 1,
+  necessary: true,
+  preferences: true,
+  analytics: false,
+  timestamp: null
+};
+
+function getStoredConsent() {
+  try {
+    const raw = localStorage.getItem(SITE_CONFIG.consentStorageKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') return { ...defaultConsentState, ...parsed, necessary: true };
+  } catch (e) {}
+  return null;
+}
+
+function saveConsentState(state) {
+  const payload = {
+    version: 1,
+    necessary: true,
+    preferences: Boolean(state.preferences),
+    analytics: Boolean(state.analytics),
+    timestamp: new Date().toISOString()
+  };
+  try {
+    localStorage.setItem(SITE_CONFIG.consentStorageKey, JSON.stringify(payload));
+  } catch (e) {}
+  try {
+    document.cookie = `${SITE_CONFIG.consentCookieName}=${encodeURIComponent(JSON.stringify({ p: payload.preferences ? 1 : 0, a: payload.analytics ? 1 : 0 }))}; max-age=15552000; path=/; SameSite=Lax`;
+  } catch (e) {}
+  window.SakibConsent = {
+    getState: () => getStoredConsent() || defaultConsentState,
+    hasConsent: (category) => {
+      if (category === 'necessary') return true;
+      const cur = getStoredConsent();
+      return cur ? Boolean(cur[category]) : false;
+    },
+    openPreferences: openCookiePreferences
+  };
+  window.dispatchEvent(new CustomEvent('sakibslt:consent-updated', { detail: payload }));
+  return payload;
+}
+
+function getConsentCopy() {
+  if (currentLang === 'en') {
+    return {
+      title: 'Cookie & Privacy Preferences',
+      desc: 'We use strictly necessary storage for language settings and optional analytics to improve patient booking experience.',
+      acceptAll: 'Accept All',
+      essentialOnly: 'Essential Only',
+      customize: 'Customize',
+      privacyLink: 'Privacy Policy',
+      modalTitle: 'Manage Cookie Preferences',
+      modalSub: 'Choose which categories you allow. Strictly necessary cookies remain active for core site functionality.',
+      catNecessary: 'Strictly Necessary',
+      catNecessaryDesc: 'Required for core navigation, accessibility, and remembering your consent choice.',
+      alwaysActive: 'Always Active',
+      catPrefs: 'Preferences & Functionality',
+      catPrefsDesc: 'Remembers your selected language (Bengali/English) and booking form preferences.',
+      catAnalytics: 'Analytics & Conversion Tracking',
+      catAnalyticsDesc: 'Helps measure appointment button and consultation clicks anonymously to improve care access.',
+      saveBtn: 'Save Preferences',
+      closeLabel: 'Close cookie preferences'
+    };
+  }
+  return {
+    title: 'কুকি ও গোপনীয়তা সেটিংস',
+    desc: 'সাইটের ভাষা নির্বাচন সংরক্ষণে অত্যাবশ্যকীয় কুকি এবং রোগী-বান্ধব সেবা উন্নয়নে ঐচ্ছিক অ্যানালিটিক্স ব্যবহার করা হয়।',
+    acceptAll: 'সবগুলো গ্রহণ করুন',
+    essentialOnly: 'শুধুমাত্র অত্যাবশ্যকীয়',
+    customize: 'পছন্দ নির্ধারণ',
+    privacyLink: 'গোপনীয়তা নীতি',
+    modalTitle: 'কুকি পছন্দ নির্ধারণ করুন',
+    modalSub: 'আপনি কোন ধরনের কুকি বা স্টোরেজ অনুমোদন করতে চান তা নির্বাচন করুন। অত্যাবশ্যকীয় কুকি সর্বদা সক্রিয় থাকে।',
+    catNecessary: 'অত্যাবশ্যকীয় (Strictly Necessary)',
+    catNecessaryDesc: 'সাইটের মূল নেভিগেশন, অ্যাক্সেসিবিলিটি এবং আপনার কুকি সম্মতি সংরক্ষণের জন্য অপরিহার্য।',
+    alwaysActive: 'সর্বদা সক্রিয়',
+    catPrefs: 'পছন্দ ও কার্যকারিতা (Preferences)',
+    catPrefsDesc: 'আপনার পছন্দের ভাষা (বাংলা/English) এবং ফর্মের সাধারণ তথ্য মনে রাখতে সহায়তা করে।',
+    catAnalytics: 'অ্যানালিটিক্স ও কনভার্সন পরিমাপ',
+    catAnalyticsDesc: 'অ্যাপয়েন্টমেন্ট ও হোয়াটসঅ্যাপ বাটনের কার্যকারিতা বেনামে পরিমাপ করে সেবা উন্নত করতে সহায়তা করে।',
+    saveBtn: 'পছন্দ সংরক্ষণ করুন',
+    closeLabel: 'বন্ধ করুন'
+  };
+}
+
+function renderCookieConsentUI() {
+  const copy = getConsentCopy();
+  const existing = getStoredConsent();
+
+  // Banner
+  let banner = document.getElementById('cookieBanner');
+  if (!existing) {
+    if (!banner) {
+      banner = document.createElement('aside');
+      banner.id = 'cookieBanner';
+      banner.className = 'cookie-banner';
+      banner.setAttribute('role', 'dialog');
+      banner.setAttribute('aria-label', copy.title);
+      document.body.appendChild(banner);
+    }
+    banner.innerHTML = `
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 text-clinical-teal flex items-center justify-center shrink-0 mt-0.5">
+          <i class="fa-solid fa-cookie-bite"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h4 class="text-sm font-extrabold text-slate-900 leading-snug">${copy.title}</h4>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+            ${copy.desc}
+            <a href="/privacy.html" class="text-clinical-teal font-bold underline hover:text-clinical-navy ml-1">${copy.privacyLink}</a>
+          </p>
+        </div>
+      </div>
+      <div class="mt-3.5 flex flex-wrap items-center gap-2">
+        <button type="button" onclick="acceptAllCookies()" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-clinical-navy hover:bg-slate-800 text-white text-xs font-extrabold transition-colors cursor-pointer">
+          ${copy.acceptAll}
+        </button>
+        <button type="button" onclick="acceptEssentialCookies()" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition-colors cursor-pointer">
+          ${copy.essentialOnly}
+        </button>
+        <button type="button" onclick="openCookiePreferences()" class="px-3 py-2 rounded-xl text-clinical-teal hover:bg-teal-50 text-xs font-extrabold transition-colors cursor-pointer">
+          ${copy.customize}
+        </button>
+      </div>
+    `;
+  } else if (banner) {
+    banner.remove();
+  }
+
+  // Modal content refresh if open
+  const modal = document.getElementById('cookiePrefsModal');
+  if (modal && !modal.classList.contains('hidden')) {
+    populateCookieModal(modal);
+  }
+}
+
+function populateCookieModal(modal) {
+  const copy = getConsentCopy();
+  const state = getStoredConsent() || defaultConsentState;
+  modal.innerHTML = `
+    <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs" onclick="closeCookiePreferences()"></div>
+    <div class="relative w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 sm:p-7 z-10 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="cookieModalTitle">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+        <div>
+          <h3 id="cookieModalTitle" class="text-lg font-black text-slate-900">${copy.modalTitle}</h3>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">${copy.modalSub}</p>
+        </div>
+        <button type="button" onclick="closeCookiePreferences()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer" aria-label="${copy.closeLabel}">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3.5 my-5">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-slate-900">${copy.catNecessary}</span>
+              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">${copy.alwaysActive}</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${copy.catNecessaryDesc}</p>
+          </div>
+          <label class="consent-toggle">
+            <input type="checkbox" checked disabled aria-label="${copy.catNecessary}">
+            <span class="consent-slider"></span>
+          </label>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex items-start justify-between gap-3">
+          <div>
+            <label for="consentPrefToggle" class="text-xs sm:text-sm font-extrabold text-slate-900 cursor-pointer">${copy.catPrefs}</label>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${copy.catPrefsDesc}</p>
+          </div>
+          <label class="consent-toggle">
+            <input type="checkbox" id="consentPrefToggle" ${state.preferences ? 'checked' : ''}>
+            <span class="consent-slider"></span>
+          </label>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-white border border-slate-200 flex items-start justify-between gap-3">
+          <div>
+            <label for="consentAnalyticsToggle" class="text-xs sm:text-sm font-extrabold text-slate-900 cursor-pointer">${copy.catAnalytics}</label>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${copy.catAnalyticsDesc}</p>
+          </div>
+          <label class="consent-toggle">
+            <input type="checkbox" id="consentAnalyticsToggle" ${state.analytics ? 'checked' : ''}>
+            <span class="consent-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+        <a href="/privacy.html" class="text-xs font-bold text-clinical-teal hover:underline">${copy.privacyLink}</a>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="acceptEssentialCookies()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+            ${copy.essentialOnly}
+          </button>
+          <button type="button" onclick="saveCookiePreferences()" class="px-4 py-2 rounded-xl bg-clinical-teal hover:bg-teal-700 text-white text-xs font-extrabold cursor-pointer shadow-sm">
+            ${copy.saveBtn}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openCookiePreferences() {
+  let modal = document.getElementById('cookiePrefsModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'cookiePrefsModal';
+    modal.className = 'fixed inset-0 z-[9980] flex items-center justify-center p-4';
+    document.body.appendChild(modal);
+  }
+  modal.classList.remove('hidden');
+  populateCookieModal(modal);
+}
+
+function closeCookiePreferences() {
+  const modal = document.getElementById('cookiePrefsModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function acceptAllCookies() {
+  saveConsentState({ preferences: true, analytics: true });
+  renderCookieConsentUI();
+  closeCookiePreferences();
+  showToast(dictionary[currentLang].toastConsentSaved, 'success', 3200);
+  trackEvent('cookie_consent_update', { mode: 'all' });
+}
+
+function acceptEssentialCookies() {
+  saveConsentState({ preferences: false, analytics: false });
+  renderCookieConsentUI();
+  closeCookiePreferences();
+  showToast(dictionary[currentLang].toastConsentSaved, 'info', 3200);
+}
+
+function saveCookiePreferences() {
+  const prefEl = document.getElementById('consentPrefToggle');
+  const analyticsEl = document.getElementById('consentAnalyticsToggle');
+  const prefs = prefEl ? prefEl.checked : true;
+  const analytics = analyticsEl ? analyticsEl.checked : false;
+  saveConsentState({ preferences: prefs, analytics });
+  renderCookieConsentUI();
+  closeCookiePreferences();
+  showToast(dictionary[currentLang].toastConsentSaved, 'success', 3200);
+  if (analytics) {
+    trackEvent('cookie_consent_update', { mode: 'custom', preferences: prefs, analytics });
+  }
+}
+
+// ==========================================
+// 4D. CONVERSION EVENT TRACKING (CONSENT-AWARE)
+// ==========================================
+let formStartTracked = false;
+
+function trackEvent(eventName, params = {}) {
+  const consent = getStoredConsent();
+  const hasAnalyticsConsent = consent ? Boolean(consent.analytics) : false;
+
+  const eventRecord = {
+    event: eventName,
+    page: window.location.pathname,
+    lang: currentLang,
+    timestamp: new Date().toISOString(),
+    ...params
+  };
+
+  // Always fire local custom event for first-party diagnostics
+  try {
+    window.dispatchEvent(new CustomEvent('sakibslt:conversion', { detail: eventRecord }));
+  } catch (e) {}
+
+  if (!hasAnalyticsConsent) return false;
+
+  // Push to GTM dataLayer / GA4 gtag if loaded
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push(eventRecord);
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', eventName, params);
+  }
+
+  try {
+    const existing = JSON.parse(sessionStorage.getItem('sakibslt_conversion_events') || '[]');
+    existing.push(eventRecord);
+    sessionStorage.setItem('sakibslt_conversion_events', JSON.stringify(existing.slice(-50)));
+  } catch (e) {}
+
+  return true;
+}
+
+function initConversionTracking() {
+  // Click delegation for high-intent clinical conversions
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a');
+    if (!link) return;
+    const href = link.getAttribute('href') || '';
+    if (href.includes('wa.me')) {
+      trackEvent('whatsapp_click', {
+        source: link.closest('#productsGrid') ? 'product_card' : (link.closest('.whatsapp-floating-btn') ? 'floating_btn' : 'cta_link'),
+        label: (link.innerText || '').trim().slice(0, 60)
+      });
+    } else if (href.startsWith('tel:')) {
+      trackEvent('phone_call_click', { phone: href.replace('tel:', '') });
+    } else if (href.includes('doi.org')) {
+      trackEvent('doi_research_click', { url: href });
+    }
+  });
+
+  // Track first interaction with appointment form
+  const form = document.getElementById('appointmentForm');
+  if (form) {
+    form.addEventListener('focusin', () => {
+      if (!formStartTracked) {
+        formStartTracked = true;
+        trackEvent('appointment_form_start', { formId: 'appointmentForm' });
+      }
+    });
+  }
+}
+
+// Initialize consent facade early
+window.SakibConsent = {
+  getState: () => getStoredConsent() || defaultConsentState,
+  hasConsent: (category) => {
+    if (category === 'necessary') return true;
+    const cur = getStoredConsent();
+    return cur ? Boolean(cur[category]) : false;
+  },
+  openPreferences: openCookiePreferences
+};
+
 
 // ==========================================
 // 5. RENDER FUNCTIONS
@@ -746,70 +1252,99 @@ const dictionary = {
 /**
  * Render Clinical Conditions with filtering & visual hierarchy
  */
-function renderConditions(filter = 'all') {
+function buildEmptyStateHtml(onResetFnName) {
+  const title = dictionary[currentLang].emptyTitle || 'No matching results found';
+  const desc = dictionary[currentLang].emptyDesc || 'Try clearing your search query or switching back to all categories.';
+  const resetLabel = dictionary[currentLang].emptyReset || 'Show All';
+  return `
+    <div class="empty-state-box">
+      <div class="w-12 h-12 rounded-2xl bg-teal-50 border border-teal-200 text-clinical-teal flex items-center justify-center text-xl mx-auto mb-3">
+        <i class="fa-solid fa-magnifying-glass-minus"></i>
+      </div>
+      <h4 class="text-base sm:text-lg font-extrabold text-slate-900">${title}</h4>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-md mx-auto">${desc}</p>
+      <button type="button" onclick="${onResetFnName}()" class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-clinical-navy hover:bg-slate-800 text-white text-xs font-extrabold transition-colors cursor-pointer">
+        <i class="fa-solid fa-rotate-left"></i>
+        <span>${resetLabel}</span>
+      </button>
+    </div>
+  `;
+}
+
+function renderConditions(filter = 'all', searchQuery = currentConditionQuery) {
   currentCategoryFilter = filter;
+  currentConditionQuery = (searchQuery || '').trim();
   const container = document.getElementById('conditionsGrid');
   if (!container) return;
 
-  const filteredData = filter === 'all' 
-    ? clinicalConditionsData 
-    : clinicalConditionsData.filter(item => item.category === filter);
+  const q = currentConditionQuery.toLowerCase();
+  const filteredData = clinicalConditionsData.filter(item => {
+    const matchesCategory = filter === 'all' || item.category === filter;
+    if (!matchesCategory) return false;
+    if (!q) return true;
+    return [item.bn.t, item.bn.d, item.bn.tag, item.en.t, item.en.d, item.en.tag]
+      .some(text => text.toLowerCase().includes(q));
+  });
 
-  container.innerHTML = filteredData.map(item => {
-    const c = item[currentLang];
-    const num = currentLang === 'bn' ? item.numBn : item.numEn;
+  if (filteredData.length === 0) {
+    container.innerHTML = buildEmptyStateHtml('resetConditionFilters');
+  } else {
+    container.innerHTML = filteredData.map(item => {
+      const c = item[currentLang];
+      const num = currentLang === 'bn' ? item.numBn : item.numEn;
 
-    let tagBadgeClass = "bg-teal-50 text-teal-800 border-teal-200/90";
-    let iconBgClass = "bg-teal-50 text-teal-700";
-    if (item.category === "speech") {
-      tagBadgeClass = "bg-amber-50 text-amber-800 border-amber-200/90";
-      iconBgClass = "bg-amber-50 text-amber-700";
-    } else if (item.category === "neuro") {
-      tagBadgeClass = "bg-sky-50 text-sky-800 border-sky-200/90";
-      iconBgClass = "bg-sky-50 text-sky-700";
-    }
+      let tagBadgeClass = "bg-teal-50 text-teal-800 border-teal-200/90";
+      let iconBgClass = "bg-teal-50 text-teal-700";
+      if (item.category === "speech") {
+        tagBadgeClass = "bg-amber-50 text-amber-800 border-amber-200/90";
+        iconBgClass = "bg-amber-50 text-amber-700";
+      } else if (item.category === "neuro") {
+        tagBadgeClass = "bg-sky-50 text-sky-800 border-sky-200/90";
+        iconBgClass = "bg-sky-50 text-sky-700";
+      }
 
-    return `
-      <div class="glass-card rounded-2xl p-6 sm:p-7 card-hover-lift flex flex-col justify-between border border-slate-200/90 group relative overflow-hidden transition-all duration-300">
-        <div>
-          <!-- Top Row: Index, Category Badge, Medical Icon -->
-          <div class="flex items-center justify-between gap-3 mb-4">
-            <div class="flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-slate-900 text-white text-xs font-black flex items-center justify-center font-mono shadow-xs group-hover:bg-clinical-teal transition-colors">
-                ${num}
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${tagBadgeClass}">
-                <span class="w-1.5 h-1.5 rounded-full bg-current opacity-70"></span>
-                ${c.tag}
-              </span>
+      return `
+        <div class="glass-card rounded-2xl p-6 sm:p-7 card-hover-lift flex flex-col justify-between border border-slate-200/90 group relative overflow-hidden transition-all duration-300">
+          <div>
+            <!-- Top Row: Index, Category Badge, Medical Icon -->
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-slate-900 text-white text-xs font-black flex items-center justify-center font-mono shadow-xs group-hover:bg-clinical-teal transition-colors">
+                  ${num}
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${tagBadgeClass}">
+                  <span class="w-1.5 h-1.5 rounded-full bg-current opacity-70"></span>
+                  ${c.tag}
+                </span>
+              </div>
+              <div class="w-10 h-10 rounded-xl ${iconBgClass} group-hover:bg-clinical-teal group-hover:text-white flex items-center justify-center transition-all duration-300 shrink-0 shadow-xs">
+                <i class="fa-solid ${item.icon} text-base"></i>
+              </div>
             </div>
-            <div class="w-10 h-10 rounded-xl ${iconBgClass} group-hover:bg-clinical-teal group-hover:text-white flex items-center justify-center transition-all duration-300 shrink-0 shadow-xs">
-              <i class="fa-solid ${item.icon} text-base"></i>
-            </div>
+
+            <!-- Title -->
+            <h4 class="font-extrabold text-base sm:text-lg text-slate-900 mb-2.5 leading-snug group-hover:text-clinical-teal transition-colors">
+              ${c.t}
+            </h4>
+
+            <!-- Description -->
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+              ${c.d}
+            </p>
           </div>
 
-          <!-- Title -->
-          <h4 class="font-extrabold text-base sm:text-lg text-slate-900 mb-2.5 leading-snug group-hover:text-clinical-teal transition-colors">
-            ${c.t}
-          </h4>
-
-          <!-- Description -->
-          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-            ${c.d}
-          </p>
+          <!-- Quick Select Link to Appointment Form -->
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+            <button onclick="selectConditionAndScroll('${item.bn.t.replace(/'/g, "\\'")}')" class="text-xs sm:text-[13px] font-extrabold text-clinical-teal hover:text-clinical-navy transition-colors inline-flex items-center gap-2 cursor-pointer group/btn">
+              <span>${dictionary[currentLang].btnBookForCond}</span>
+              <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover/btn:translate-x-1"></i>
+            </button>
+            <span class="text-xs text-slate-400 font-semibold">${currentLang === 'bn' ? 'ক্লিনিক্যাল কেয়ার' : 'Evidence-Based'}</span>
+          </div>
         </div>
-
-        <!-- Quick Select Link to Appointment Form -->
-        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
-          <button onclick="selectConditionAndScroll('${item.bn.t.replace(/'/g, "\\'")}')" class="text-xs sm:text-[13px] font-extrabold text-clinical-teal hover:text-clinical-navy transition-colors inline-flex items-center gap-2 cursor-pointer group/btn">
-            <span>${dictionary[currentLang].btnBookForCond}</span>
-            <i class="fa-solid fa-arrow-right text-xs transition-transform group-hover/btn:translate-x-1"></i>
-          </button>
-          <span class="text-xs text-slate-400 font-semibold">${currentLang === 'bn' ? 'ক্লিনিক্যাল কেয়ার' : 'Evidence-Based'}</span>
-        </div>
-      </div>
-    `;
-  }).join('');
+      `;
+    }).join('');
+  }
 
   // Update active states on filter buttons
   document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -824,6 +1359,14 @@ function renderConditions(filter = 'all') {
   });
 }
 
+function resetConditionFilters() {
+  currentConditionQuery = '';
+  const input = document.getElementById('conditionsSearch');
+  if (input) input.value = '';
+  renderConditions('all', '');
+  showToast(dictionary[currentLang].emptyReset, 'info', 2200);
+}
+
 /**
  * Filter conditions by category
  */
@@ -834,11 +1377,24 @@ function filterConditions(category) {
 /**
  * Render Therapy Products
  */
-function renderProducts() {
+function renderProducts(searchQuery = currentProductQuery) {
+  currentProductQuery = (searchQuery || '').trim();
   const container = document.getElementById('productsGrid');
   if (!container) return;
 
-  container.innerHTML = productsData.map(p => {
+  const q = currentProductQuery.toLowerCase();
+  const filtered = productsData.filter(p => {
+    if (!q) return true;
+    return [p.bn.title, p.bn.sub, p.bn.desc, p.en.title, p.en.sub, p.en.desc]
+      .some(text => text.toLowerCase().includes(q));
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = buildEmptyStateHtml('resetProductFilters');
+    return;
+  }
+
+  container.innerHTML = filtered.map(p => {
     const data = p[currentLang];
     const waMsg = encodeURIComponent(
       `Hello Ahammad Sharif Sakib, I am interested in inquiring/ordering: ${p.en.title} (${data.sub}) featured on sakibslt.com.`
@@ -870,7 +1426,7 @@ function renderProducts() {
 
         <!-- WhatsApp Inquire Button -->
         <div class="pt-4 border-t border-slate-200/80">
-          <a href="https://wa.me/8801768706080?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="w-full bg-white hover:bg-emerald-600 text-slate-700 hover:text-white border border-slate-300 hover:border-emerald-600 text-xs sm:text-sm font-bold py-2.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-xs group/btn">
+          <a href="https://wa.me/8801768706080?text=${waMsg}" target="_blank" rel="noopener noreferrer" onclick="trackEvent('product_inquiry_click', { product: '${p.en.title.replace(/'/g, "\\'")}' })" class="w-full bg-white hover:bg-emerald-600 text-slate-700 hover:text-white border border-slate-300 hover:border-emerald-600 text-xs sm:text-sm font-bold py-2.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-xs group/btn">
             <i class="fa-brands fa-whatsapp text-emerald-500 group-hover/btn:text-white transition-colors text-base"></i>
             <span>${dictionary[currentLang].btnOrderWA}</span>
           </a>
@@ -880,6 +1436,14 @@ function renderProducts() {
   }).join('');
 }
 
+function resetProductFilters() {
+  currentProductQuery = '';
+  const input = document.getElementById('productsSearch');
+  if (input) input.value = '';
+  renderProducts('');
+  showToast(dictionary[currentLang].emptyReset, 'info', 2200);
+}
+
 /**
  * Filter & Render Frequently Asked Questions with Category Filtering & Modern Card UI
  */
@@ -887,21 +1451,32 @@ function filterFAQs(category) {
   currentFaqFilter = category;
   document.querySelectorAll('.faq-filter-btn').forEach(btn => {
     if (btn.getAttribute('data-faq-cat') === category) {
-      btn.className = 'faq-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer bg-clinical-navy text-white border-clinical-navy shadow-xs';
+      btn.className = 'faq-filter-btn shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer bg-clinical-navy text-white border-clinical-navy shadow-xs';
     } else {
-      btn.className = 'faq-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer bg-white text-slate-700 border-slate-300 hover:border-teal-500 hover:text-teal-700';
+      btn.className = 'faq-filter-btn shrink-0 whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer bg-white text-slate-700 border-slate-300 hover:border-teal-500 hover:text-teal-700';
     }
   });
-  renderFAQs();
+  renderFAQs(currentFaqQuery);
 }
 
-function renderFAQs() {
+function renderFAQs(searchQuery = currentFaqQuery) {
+  currentFaqQuery = (searchQuery || '').trim();
   const container = document.getElementById('faqAccordion');
   if (!container) return;
 
-  const filtered = currentFaqFilter === 'all' 
-    ? faqsData 
-    : faqsData.filter(f => f.category === currentFaqFilter);
+  const q = currentFaqQuery.toLowerCase();
+  const filtered = faqsData.filter(f => {
+    const catMatch = currentFaqFilter === 'all' || f.category === currentFaqFilter;
+    if (!catMatch) return false;
+    if (!q) return true;
+    return [f.bn.q, f.bn.a, f.bn.badge, f.en.q, f.en.a, f.en.badge]
+      .some(text => text.toLowerCase().includes(q));
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = buildEmptyStateHtml('resetFaqFilters');
+    return;
+  }
 
   container.innerHTML = filtered.map(faq => {
     const item = faq[currentLang];
@@ -931,6 +1506,14 @@ function renderFAQs() {
       </div>
     `;
   }).join('');
+}
+
+function resetFaqFilters() {
+  currentFaqQuery = '';
+  const input = document.getElementById('faqSearch');
+  if (input) input.value = '';
+  filterFAQs('all');
+  showToast(dictionary[currentLang].emptyReset, 'info', 2200);
 }
 
 /**
@@ -1018,23 +1601,34 @@ function selectConditionAndScroll(conditionValue) {
 
   const formSection = document.getElementById('appointmentForm') || document.getElementById('consultation');
   if (formSection) {
-    formSection.scrollIntoView({ behavior: 'smooth' });
+    formSection.scrollIntoView({ behavior: getScrollBehavior() });
+    showToast(dictionary[currentLang].toastCondSelected, 'info', 3000);
+    trackEvent('appointment_condition_select', { condition: conditionValue });
+  } else {
+    window.location.href = `/contact.html?condition=${encodeURIComponent(conditionValue)}#appointmentForm`;
   }
 }
 
 /**
  * Toggle Language (Bengali <-> English)
  */
-function toggleLanguage() {
-  currentLang = currentLang === 'bn' ? 'en' : 'bn';
+function toggleLanguage(targetLang) {
+  currentLang = targetLang || (currentLang === 'bn' ? 'en' : 'bn');
   document.documentElement.lang = currentLang;
-  if (dictionary[currentLang] && dictionary[currentLang].pageTitle) {
+  if (dictionary[currentLang] && dictionary[currentLang].pageTitle && !document.body.hasAttribute('data-static-title')) {
     document.title = dictionary[currentLang].pageTitle;
   }
   const labelEl = document.getElementById('langSwitchLabel');
   if (labelEl) {
     labelEl.innerText = currentLang === 'bn' ? 'English' : 'বাংলা';
   }
+
+  // Remember language if preferences consent is enabled
+  try {
+    if (window.SakibConsent && window.SakibConsent.hasConsent('preferences')) {
+      localStorage.setItem(SITE_CONFIG.langStorageKey, currentLang);
+    }
+  } catch (e) {}
 
   // Update text for all elements with data-i18n
   document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -1059,9 +1653,15 @@ function toggleLanguage() {
   }
 
   // Re-render dynamic sections
-  renderConditions(currentCategoryFilter);
-  renderProducts();
-  renderFAQs();
+  renderConditions(currentCategoryFilter, currentConditionQuery);
+  renderProducts(currentProductQuery);
+  renderFAQs(currentFaqQuery);
+  renderCookieConsentUI();
+
+  if (!targetLang) {
+    showToast(dictionary[currentLang].toastLangChanged, 'info', 2500);
+    trackEvent('language_toggle', { language: currentLang });
+  }
 }
 
 /**
@@ -1108,6 +1708,7 @@ function selectTherapyMode(cardEl, modeValue) {
       addressInput.classList.remove('border-teal-500', 'bg-teal-50/40');
     }
   }
+  trackEvent('appointment_mode_select', { mode: modeValue });
 }
 
 function selectConditionChip(chipEl, condValue) {
@@ -1116,6 +1717,7 @@ function selectConditionChip(chipEl, condValue) {
 
   document.querySelectorAll('.problem-chip').forEach(el => el.classList.remove('active'));
   chipEl.classList.add('active');
+  trackEvent('appointment_condition_chip', { condition: condValue });
 }
 
 function selectSlotChip(chipEl, slotValue) {
@@ -1124,6 +1726,7 @@ function selectSlotChip(chipEl, slotValue) {
 
   document.querySelectorAll('.slot-choice-chip').forEach(el => el.classList.remove('active'));
   chipEl.classList.add('active');
+  trackEvent('appointment_slot_select', { slot: slotValue });
 }
 
 function initAppointmentFormValidation() {
@@ -1208,12 +1811,21 @@ function handleAppointmentSubmit(event) {
     if (phoneInput) phoneInput.classList.remove('border-rose-500', 'bg-rose-50/50');
   }
 
-  if (hasError) return;
+  if (hasError) {
+    showToast(dictionary[currentLang].toastValidationErr, 'error', 3600);
+    return;
+  }
+
+  const emailInput = document.getElementById('patientEmail');
+  const patientEmail = emailInput ? emailInput.value.trim() : '';
+  const alsoEmailToggle = document.getElementById('alsoSendEmailNotification');
+  const sendEmailRequested = Boolean(alsoEmailToggle && alsoEmailToggle.checked);
+  const submitChannel = event.submitter && event.submitter.dataset ? event.submitter.dataset.channel : 'whatsapp';
 
   // Button loading feedback
   const submitBtn = document.getElementById('submitAppointmentBtn');
   const originalHtml = submitBtn ? submitBtn.innerHTML : '';
-  if (submitBtn) {
+  if (submitBtn && submitChannel !== 'email') {
     submitBtn.disabled = true;
     submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-2xl"></i> <span>হোয়াটসঅ্যাপে পাঠানো হচ্ছে...</span>`;
   }
@@ -1224,6 +1836,7 @@ function handleAppointmentSubmit(event) {
 👤 *রোগীর নাম:* ${name}
 🎂 *বয়স:* ${age || 'উল্লেখ করা হয়নি'}
 📱 *মোবাইল নম্বর:* ${phone}
+📧 *ইমেইল:* ${patientEmail || 'উল্লেখ করা হয়নি'}
 🏥 *পরামর্শের মাধ্যম:* ${mode}
 🩺 *প্রধান সমস্যা:* ${condition}
 ⏰ *পছন্দের সময়:* ${slot}
@@ -1232,15 +1845,127 @@ function handleAppointmentSubmit(event) {
 ------------------------------------------
 _অনুগ্রহ করে আপনার সুবিধাজনক সময়ে যোগাযোগ করে স্লটটি নিশ্চিত করবেন। (sakibslt.com)_`;
 
-  const whatsappUrl = `https://wa.me/8801768706080?text=${encodeURIComponent(message)}`;
+  const appointmentPayload = {
+    name,
+    age: age || 'Not specified',
+    phone,
+    email: patientEmail || 'Not provided',
+    mode,
+    condition,
+    slot,
+    address,
+    notes,
+    submittedAt: new Date().toISOString(),
+    sourceUrl: window.location.href
+  };
+
+  if (submitChannel === 'email' || sendEmailRequested) {
+    dispatchEmailNotification(appointmentPayload, submitChannel === 'email');
+  }
+
+  if (submitChannel === 'email') {
+    trackEvent('appointment_submit', { channel: 'email', mode, condition });
+    return;
+  }
+
+  const whatsappUrl = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  trackEvent('appointment_submit', { channel: sendEmailRequested ? 'whatsapp+email' : 'whatsapp', mode, condition });
 
   setTimeout(() => {
-    window.open(whatsappUrl, '_blank');
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    showToast(dictionary[currentLang].toastWhatsappReady, 'success', 4000);
     if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.innerHTML = originalHtml;
     }
   }, 350);
+}
+
+/**
+ * Contact Form Email Notification Dispatcher
+ * Uses configured serverless email endpoint (FormSubmit/Web3Forms) with clean mailto: fallback
+ */
+async function dispatchEmailNotification(payload, openMailClientOnFallback = true) {
+  const emailBtn = document.getElementById('submitEmailBtn');
+  const origEmailHtml = emailBtn ? emailBtn.innerHTML : '';
+  if (emailBtn && openMailClientOnFallback) {
+    emailBtn.disabled = true;
+    emailBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> <span>${currentLang === 'bn' ? 'ইমেইল পাঠানো হচ্ছে...' : 'Sending Email...'}</span>`;
+  }
+
+  const subject = `[sakibslt.com] Appointment Request: ${payload.name} (${payload.mode})`;
+  const plainBody = [
+    `New Speech & Language Therapy Consultation Request`,
+    `--------------------------------------------------`,
+    `Patient Name: ${payload.name}`,
+    `Age: ${payload.age}`,
+    `Phone / WhatsApp: ${payload.phone}`,
+    `Patient Email: ${payload.email}`,
+    `Consultation Mode: ${payload.mode}`,
+    `Primary Condition: ${payload.condition}`,
+    `Preferred Time Slot: ${payload.slot}`,
+    `Area / Address: ${payload.address}`,
+    `Clinical Notes: ${payload.notes}`,
+    `Submitted At: ${payload.submittedAt}`,
+    `Page: ${payload.sourceUrl}`
+  ].join('\n');
+
+  let sentViaApi = false;
+  if (SITE_CONFIG.emailEndpoint) {
+    try {
+      const res = await fetch(SITE_CONFIG.emailEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          _subject: subject,
+          _replyto: payload.email !== 'Not provided' ? payload.email : undefined,
+          _template: 'table',
+          ...payload
+        })
+      });
+      if (res.ok) {
+        sentViaApi = true;
+        showToast(dictionary[currentLang].toastEmailSuccess, 'success', 4500);
+      }
+    } catch (err) {
+      sentViaApi = false;
+    }
+  }
+
+  if (!sentViaApi && openMailClientOnFallback) {
+    const mailtoUrl = `mailto:${SITE_CONFIG.emailRecipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plainBody)}`;
+    window.location.href = mailtoUrl;
+    showToast(dictionary[currentLang].toastEmailSuccess, 'success', 4200);
+  }
+
+  const statusBox = document.getElementById('emailDispatchStatus');
+  if (statusBox) {
+    statusBox.classList.remove('hidden');
+    statusBox.innerHTML = `
+      <i class="fa-solid fa-envelope-circle-check text-emerald-600"></i>
+      <span>${currentLang === 'bn'
+        ? `ইমেইল নোটিফিকেশন (${SITE_CONFIG.emailRecipient}) প্রস্তুত করা হয়েছে।`
+        : `Email notification prepared for ${SITE_CONFIG.emailRecipient}.`}</span>
+    `;
+  }
+
+  if (emailBtn && openMailClientOnFallback) {
+    setTimeout(() => {
+      emailBtn.disabled = false;
+      emailBtn.innerHTML = origEmailHtml;
+    }, 500);
+  }
+}
+
+function handleEmailSubmitClick() {
+  const form = document.getElementById('appointmentForm');
+  const emailBtn = document.getElementById('submitEmailBtn');
+  if (!form) return;
+  if (typeof form.requestSubmit === 'function' && emailBtn) {
+    form.requestSubmit(emailBtn);
+  } else {
+    handleAppointmentSubmit({ preventDefault: () => {}, submitter: { dataset: { channel: 'email' } } });
+  }
 }
 
 /**
@@ -1281,6 +2006,16 @@ function handleTimelineNeonScroll() {
   const neonLine = document.getElementById('timelineNeonLine');
   const neonHead = document.getElementById('timelineNeonHead');
   if (!container || !neonLine) return;
+
+  if (prefersReducedMotion()) {
+    neonLine.style.height = '100%';
+    if (neonHead) neonHead.style.opacity = '0';
+    container.querySelectorAll('.timeline-item').forEach(item => {
+      item.classList.add('neon-active');
+      item.classList.remove('neon-current');
+    });
+    return;
+  }
 
   const rect = container.getBoundingClientRect();
   const windowHeight = window.innerHeight;
@@ -1350,19 +2085,75 @@ window.addEventListener('scroll', () => {
 });
 
 function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: getScrollBehavior() });
+}
+
+function initImageSkeletons() {
+  document.querySelectorAll('.img-skeleton-wrap img').forEach(img => {
+    const wrap = img.closest('.img-skeleton-wrap');
+    if (!wrap) return;
+    if (img.complete && img.naturalWidth > 0) {
+      wrap.classList.add('img-loaded');
+    } else {
+      img.addEventListener('load', () => wrap.classList.add('img-loaded'), { once: true });
+      img.addEventListener('error', () => wrap.classList.add('img-loaded'), { once: true });
+    }
+  });
+}
+
+function initSearchInputs() {
+  const condSearch = document.getElementById('conditionsSearch');
+  if (condSearch) {
+    condSearch.addEventListener('input', (e) => renderConditions(currentCategoryFilter, e.target.value));
+  }
+  const prodSearch = document.getElementById('productsSearch');
+  if (prodSearch) {
+    prodSearch.addEventListener('input', (e) => renderProducts(e.target.value));
+  }
+  const faqSearch = document.getElementById('faqSearch');
+  if (faqSearch) {
+    faqSearch.addEventListener('input', (e) => renderFAQs(e.target.value));
+  }
+}
+
+function applyPreselectedQueryParams() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const cond = params.get('condition');
+    if (cond) {
+      selectConditionAndScroll(cond);
+    }
+  } catch (e) {}
 }
 
 // ==========================================
 // 6. INITIALIZATION ON DOM READY
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
-  renderConditions('all');
-  renderProducts();
-  renderFAQs();
+  // Restore language preference if user consented to preferences
+  try {
+    const savedLang = localStorage.getItem(SITE_CONFIG.langStorageKey);
+    if (savedLang && (savedLang === 'en' || savedLang === 'bn') && window.SakibConsent.hasConsent('preferences')) {
+      currentLang = savedLang;
+      document.documentElement.lang = currentLang;
+    }
+  } catch (e) {}
+
+  renderConditions('all', '');
+  renderProducts('');
+  renderFAQs('');
   handleScrollspy();
   handleTimelineNeonScroll();
   initAppointmentFormValidation();
+  initImageSkeletons();
+  initSearchInputs();
+  renderCookieConsentUI();
+  initConversionTracking();
+  applyPreselectedQueryParams();
+
+  if (currentLang === 'en') {
+    toggleLanguage('en');
+  }
 
   // Close mobile menu when clicking nav links
   document.querySelectorAll('#mobileMenu a').forEach(link => {
